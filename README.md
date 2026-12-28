@@ -54,6 +54,10 @@ TRACE index=578 op=2 a=7a b=4b result=4a
 PASS 576 directed | 512 constrained | 12 random opcodes | 5 flags checked
 ```
 
+## Generic synthesis
+
+With Yosys 0.52 on your PATH, run `make synth`. The [synthesis report](results/synthesis.txt) records the mapped logic for `alu` and the structural check. The testbench is excluded. The netlist in `build/netlist.v` has no device timing model. The functional tests above exercise the SystemVerilog source.
+
 ## Scope and next experiment
 
 The test targets one parameter width. Exact stimulus ordering depends on simulator and solver versions. A larger seed sweep could measure opcode and operand distributions.
