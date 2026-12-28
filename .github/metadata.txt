@@ -1,0 +1,2 @@
+Seeded ALU verification with constrained transactions, an independent reference model and reproducible failures.
+systemverilog design-verification verilator constrained-random alu testbench randomization z3

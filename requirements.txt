@@ -1,0 +1,2 @@
+verilator==5.54.0
+z3-solver==4.15.4.0

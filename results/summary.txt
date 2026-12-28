@@ -1,0 +1,6 @@
+DETECTED +CORRUPT | ALU mismatch
+REPLAY seed 42 twice, identical CSV | seed 73 differs
+TRACE index=576 op=0 a=bd b=27 result=e4
+TRACE index=577 op=1 a=63 b=73 result=f0
+TRACE index=578 op=2 a=7a b=4b result=4a
+PASS 576 directed | 512 constrained | 12 random opcodes | 5 flags checked

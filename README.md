@@ -1,0 +1,68 @@
+# Reproducible constrained-random ALU verification
+
+[![Verification](https://github.com/CircuitSage25/Constrained-Random-Verification/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/CircuitSage25/Constrained-Random-Verification/actions/workflows/verify.yml) · [Design](rtl/alu.sv) · [Testbench](tb/bench.sv) · [Simulation log](results/summary.txt)
+
+Compare an eight-bit ALU against an independent arithmetic model. Save every stimulus and result so a mismatch can be replayed from its seed and transaction index.
+
+## Simulation
+
+![Constrained ALU simulation trace and verification output](results/simulation.png)
+
+The trace shows a selected interval of the clean simulation. Buses are hexadecimal and time is in nanoseconds. The console below the trace also includes the deliberately failing checks.
+
+## Architecture
+
+```mermaid
+flowchart TD
+C[Class constraints and Z3] --> T[Random transactions]
+B[Boundary vectors] --> D[ALU and reference]
+T --> D
+D --> F[Result and five flags]
+F --> L[CSV replay check]
+```
+
+The DUT is the [parameterized Verilog ALU](https://github.com/CircuitSage25/ALU32-RTL-Design/blob/362eaf02e4c0e642ff5c858146813b0167704a07/rtl/design.v) compiled here as SystemVerilog with `W=8`. The test uses signed integer ranges for overflow and an unsigned comparison for subtraction carry. Carry set after subtraction means no borrow.
+
+The directed set crosses `00 01 7F 80 FE FF` on both operands with all 16 opcodes. It covers equal operands, wrapped shift counts and reserved opcodes. The generator then restricts opcodes to 0–11, operands to unequal values and shifts to 0–7. The first 12 solves require one case per opcode to prevent narrow shift constraints from starving coverage. The remaining 500 let the solver choose the opcode. Every returned transaction is rechecked for legality and every legal opcode must occur.
+
+`build/seed42.csv` and `build/seed73.csv` store the index, opcode, operands, result and packed carry, overflow, negative, zero and illegal flags. Run `build/obj/Vbench +verilator+seed+42` for a single replay.
+
+## Reproduce the run
+
+Use Linux with Git, GNU Make, g++, and Python 3.12. From a fresh checkout, install the [pinned simulator dependencies](requirements.txt) in a virtual environment.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+make verify
+python scripts/check.py
+```
+
+The [runner](scripts/verify.py) writes logs and a GTKWave-compatible `build/trace.vcd`. To regenerate the screenshot locally, install Playwright with `python -m pip install playwright`, run `python -m playwright install chromium` and use `make capture`. The [workflow](.github/workflows/verify.yml) compares a fresh summary with the published result.
+
+## Verification results
+
+The runner compares two complete seed-42 CSV streams byte for byte and checks that the seed-73 random segment differs. A separate test flips the observed overflow flag. The waveform shows the final seed-42 run.
+
+```text
+DETECTED +CORRUPT | ALU mismatch
+REPLAY seed 42 twice, identical CSV | seed 73 differs
+TRACE index=576 op=0 a=bd b=27 result=e4
+TRACE index=577 op=1 a=63 b=73 result=f0
+TRACE index=578 op=2 a=7a b=4b result=4a
+PASS 576 directed | 512 constrained | 12 random opcodes | 5 flags checked
+```
+
+## Scope and next experiment
+
+The test targets one parameter width. Exact stimulus ordering depends on simulator and solver versions. A larger seed sweep could measure opcode and operand distributions.
+
+## Interview questions
+
+- Why do constrained tests still need directed inputs?
+- How do you distinguish carry from signed overflow?
+
+[IEEE 1800 SystemVerilog](https://standards.ieee.org/ieee/1800/7743/) · [Verilator manual](https://verilator.org/guide/latest/) · [MIT license](LICENSE)
+
+[Portfolio](https://github.com/CircuitSage25/ECE-Engineering-Portfolio) · [Related lab · FIFO coverage](https://github.com/CircuitSage25/Functional-Coverage-Lab)
