@@ -4,11 +4,32 @@
 
 Compare an eight-bit ALU against an independent arithmetic model. Save every stimulus and result so a mismatch can be replayed from its seed and transaction index.
 
-## Simulation
+## Simulation Results (Required)
 
-![Constrained ALU simulation trace and verification output](results/simulation.png)
+The annotated reference below pairs the test requirements with the original simulation output. The console also records the faults injected to test the checker.
 
-The trace shows a selected interval of the clean simulation. Buses are hexadecimal and time is in nanoseconds. The console below the trace also includes the deliberately failing checks.
+For opcode 2, the ALU must compute a bitwise AND. The operands `7A` and `4B` should yield `4A` with all five flags clear.
+
+![Annotated reference for ALU – random stimulus](results/simulation.png)
+
+## Simulation Results (Observed)
+
+Native GTKWave 3.3.121 capture from the Verilator simulation. Marker times are in nanoseconds and bus values are hexadecimal.
+
+**578.5 ns** · The seeded transaction shows `op=2`, `a=7A`, `b=4B` and `result=4A`. All five flags are low.
+
+![GTKWave capture of ALU – random stimulus](results/gtkwave.png)
+
+<details>
+<summary>Reopen this waveform in GTKWave</summary>
+
+After installing the project dependencies and GTKWave, run `make verify` from the repository root. Open the generated trace with the saved signal layout and marker.
+
+```sh
+gtkwave -6 -r results/gtkwave.rc build/trace.vcd results/gtkwave.gtkw
+```
+
+</details>
 
 ## Architecture
 
@@ -41,7 +62,7 @@ python scripts/check.py
 
 The [compiler launcher](scripts/simulator.py) uses the pinned Python wheel even when an older Verilator is on the system PATH. Check the active version with `python3 scripts/simulator.py --version`.
 
-The [runner](scripts/verify.py) writes logs and a GTKWave-compatible `build/trace.vcd`. To regenerate the screenshot locally, install Playwright with `python -m pip install playwright`, run `python -m playwright install chromium` and use `make capture`. The [workflow](.github/workflows/verify.yml) compares a fresh summary with the published result.
+The [runner](scripts/verify.py) writes logs and a GTKWave-compatible `build/trace.vcd`. To regenerate the annotated reference locally, install Playwright with `python -m pip install playwright`, run `python -m playwright install chromium` and use `make capture`. The [workflow](.github/workflows/verify.yml) compares a fresh summary with the published result.
 
 ## Verification results
 
